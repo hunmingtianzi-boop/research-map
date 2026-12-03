@@ -1,0 +1,322 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "id": "proj-sparse-attn-sim",
+    "title": "Block-Sparse FlashAttention Triton Kernel Scaling & Numerical Stability",
+    "domain": "compute_sim",
+    "north_star": "Can a hybrid sink + local-window + top-k block-sparse Triton attention kernel achieve >=1.75x H100 wall-clock speedup at 64K-128K context while keeping multi-seed perplexity degradation <=0.5% and zero FP16/BF16 overflow?",
+    "created_at": "2026-11-22T08:00:00Z",
+    "updated_at": "2026-11-27T17:15:00Z",
+    "cold_start_summary": "Completed precision stability sweep, Triton tile-size benchmarking on H100-80GB SXM5, and 5-seed downstream ablations at 64K context: (1) folded pure-FP16 accumulator branch due to log-sum-exp overflow above 32K (N-EXP-FP16) and folded 16x16 fine-block branch due to Tensor Core underutilization (N-H-SMALLTILE); (2) locked BF16-in/FP32-acc 64x64 block-sparse Triton v2 baseline at 1.84x speedup (N-BASE-TRITON, ADR-001) and locked 5-seed RULER/PG-19 quality parity at 87.5% sparsity (N-EXP-ABL, ADR-002); (3) currently profiling 128K ring-attention communication overlap (N-ACT-128K)."
+  },
+  "sync_digest": {
+    "seq": 8,
+    "timestamp": "2026-11-27T17:15:00Z",
+    "l0_pulse": "64K H100 throughput target (1.84x vs FlashAttn-2 dense) and 5-seed PPL/RULER parity (+0.04 PPL, 98.7% recall) are locked; active frontier is 128K multi-GPU ring overlap.",
+    "l1_deltas": [
+      {
+        "node_id": "N-EXP-ABL",
+        "kind": "lock",
+        "summary": "Locked 5-seed (11..55) PG-19 & RULER-64K ablation: +0.04 PPL delta (0.38% rel) and 98.7% needle recall at 87.5% block sparsity",
+        "anchor_id": "ANC-SIM-03"
+      },
+      {
+        "node_id": "N-H-SMALLTILE",
+        "kind": "fold",
+        "summary": "Folded 16x16 fine-grained tile hypothesis after Nsight Compute confirmed 0.61x dense throughput from warp stall & bank conflicts",
+        "anchor_id": "ANC-SIM-04"
+      },
+      {
+        "node_id": "N-ACT-128K",
+        "kind": "advance",
+        "summary": "Launched 4xH100 NVLink ring-block-sparse overlap sweep at seq_len=131072 to eliminate routing gather tail latency",
+        "anchor_id": "ANC-SIM-05"
+      }
+    ]
+  },
+  "territories": [
+    {
+      "id": "T-STAB",
+      "title": "Precision & Online-Softmax Stability",
+      "short_title": "Softmax stability",
+      "question": "Which accumulator & log-sum-exp rescaling precision guarantees zero NaN/Inf up to 128K tokens?",
+      "order": 1,
+      "color_token": "cobalt",
+      "summary": "Numerical error bounds, outlier logit stress tests, and accumulator precision trade-offs."
+    },
+    {
+      "id": "T-THROUGHPUT",
+      "title": "Triton Tile & Block-Mask Throughput",
+      "short_title": "Kernel throughput",
+      "question": "How do block granularity (16/64/128) and LUT indirection impact H100 Tensor Core utilization?",
+      "order": 2,
+      "color_token": "ochre",
+      "summary": "Wall-clock TFLOPS, SRAM occupancy, warp specialization, and block-LUT overhead across 8K-128K."
+    },
+    {
+      "id": "T-QUALITY",
+      "title": "Multi-Seed Long-Context Recall & PPL",
+      "short_title": "Recall & perplexity",
+      "question": "Does sink + local + top-k routing preserve perplexity and multi-needle retrieval across random seeds?",
+      "order": 3,
+      "color_token": "jade",
+      "summary": "Controlled 5-seed PG-19 language modeling and RULER synthetic retrieval benchmarks."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N-Q1",
+      "territory_id": "T-STAB",
+      "parent_id": null,
+      "title": "Long-Context Online-Softmax Precision & Rescaling Bound",
+      "short_title": "Online-softmax error bound",
+      "kind": "question",
+      "status": "active",
+      "confidence": 0.91,
+      "summary": "Establish safe accumulator and KV quantization envelopes under high-magnitude rotary attention sink logits.",
+      "facets": {
+        "object": "Online softmax max-subtraction & denominator rescaling loop for seq_len 8K..128K",
+        "method": "Synthetic outlier-logit stress test (logit spike up to 88.0) + PyTorch FP64 reference diff",
+        "anchor_spec": "metric_run & negative_trace artifacts logging max_abs_err, rel_l2_err, and NaN count across 5 seeds",
+        "gate_rule": "Zero NaN/Inf across 10,000 steps and max_abs_err <= 1e-3 vs FP64 reference"
+      },
+      "anchor_refs": ["ANC-SIM-01", "ANC-SIM-02"],
+      "adr_refs": ["ADR-001"],
+      "fold_meta": null,
+      "lock_meta": null,
+      "next_action": "Evaluate whether FP8 E4M3 KV cache (N-EXPL-QUANT) preserves the 1e-3 error bound.",
+      "position": null
+    },
+    {
+      "id": "N-EXP-FP16",
+      "territory_id": "T-STAB",
+      "parent_id": "N-Q1",
+      "title": "Pure FP16 Accumulator & Exp2 Fast-Math Online Softmax Branch",
+      "short_title": "FP16 accumulation",
+      "kind": "experiment",
+      "status": "folded",
+      "confidence": 0.04,
+      "summary": "Tested keeping running sum-of-exponentials in FP16 registers to reduce register pressure and boost occupancy.",
+      "facets": {
+        "object": "Triton kernel v0.3 with tl.float16 running l_i / acc registers",
+        "method": "3-seed stress benchmark on PG-19 long documents at seq_len 16K, 32K, 64K",
+        "anchor_spec": "negative_trace log recording step/head/seq_len of first Inf/NaN divergence",
+        "gate_rule": "Immediate fold if any seed exhibits Inf/NaN overflow or >5e-3 output drift"
+      },
+      "anchor_refs": ["ANC-SIM-01"],
+      "adr_refs": ["ADR-001"],
+      "fold_meta": {
+        "folded_at": "2026-11-23T14:20:00Z",
+        "fold_reason": "FP16 running denominator l_i overflowed (65504 max) at seq_len=32768 on attention-sink heads 3 and 19 across all 3 seeds, producing cascading NaNs in backward dQ/dK.",
+        "salvage_value": "Proved register savings from FP16 l_i (only 4 regs/thread) cannot justify overflow risk; mandated unconditional FP32 online log-sum-exp & output accumulation in all subsequent kernels."
+      },
+      "lock_meta": null,
+      "next_action": null,
+      "position": null
+    },
+    {
+      "id": "N-EXPL-QUANT",
+      "territory_id": "T-STAB",
+      "parent_id": "N-Q1",
+      "title": "Per-Block FP8 (E4M3) KV-Cache Dequantization Error Bound",
+      "short_title": "FP8 cache error bound",
+      "kind": "hypothesis",
+      "status": "exploring",
+      "confidence": 0.46,
+      "summary": "Investigate per-64-token block scaling factor in E4M3 to halve 128K KV bandwidth while retaining FP32 softmax accumulation.",
+      "facets": {
+        "object": "FP8 E4M3 KV cache with per-block (B=64) power-of-two scale factors",
+        "method": "Offline quantization error sweep on saved 64K activations vs BF16 baseline",
+        "anchor_spec": "metric_run table reporting cosine similarity, max_abs_err, and RULER recall delta",
+        "gate_rule": "RULER-64K recall drop <= 0.4% and H100 memory-bound decode >= 1.35x faster"
+      },
+      "anchor_refs": [],
+      "adr_refs": [],
+      "fold_meta": null,
+      "lock_meta": null,
+      "next_action": "Run offline activation quantization error script on 50 PG-19 validation sequences.",
+      "position": null
+    },
+    {
+      "id": "N-BASE-TRITON",
+      "territory_id": "T-THROUGHPUT",
+      "parent_id": null,
+      "title": "BF16-In / FP32-Acc 64x64 Block-Sparse Triton v2 Kernel Baseline",
+      "short_title": "64×64 Triton baseline",
+      "kind": "milestone",
+      "status": "locked",
+      "confidence": 0.97,
+      "summary": "2-sink + 8-local + top-6 routed 64x64 tiles (87.5% sparsity at 64K) achieving 1.84x fwd+bwd speedup over FlashAttention-2 dense on H100.",
+      "facets": {
+        "object": "kernels/block_sparse_fa2.py (BM=64, BN=64, num_warps=8, num_stages=3)",
+        "method": "CUDA event timing (200 warmup + 1000 timed iters) + FP64 numerical parity check across 5 seeds",
+        "anchor_spec": "commit_artifact + metric_run JSON with TFLOPS, latency ms, and max_abs_err",
+        "gate_rule": "Speedup >= 1.75x at 64K, max_abs_err <= 1e-3 across 5 seeds, accepted ADR"
+      },
+      "anchor_refs": ["ANC-SIM-02", "ANC-SIM-06"],
+      "adr_refs": ["ADR-001"],
+      "fold_meta": null,
+      "lock_meta": {
+        "locked_at": "2026-11-25T19:00:00Z",
+        "adr_id": "ADR-001",
+        "gate_passed": ["RM-LOCK-001", "RM-LOCK-002", "SPEEDUP>=1.75X", "ERR<=1E-3"]
+      },
+      "next_action": null,
+      "position": null
+    },
+    {
+      "id": "N-H-SMALLTILE",
+      "territory_id": "T-THROUGHPUT",
+      "parent_id": "N-BASE-TRITON",
+      "title": "Fine-Grained 16x16 Block-Sparse Mask for Higher Recall Efficiency",
+      "short_title": "16×16 mask recall",
+      "kind": "hypothesis",
+      "status": "folded",
+      "confidence": 0.09,
+      "summary": "Hypothesized that shrinking block size from 64x64 to 16x16 would improve token-level recall at equal 87.5% FLOP sparsity.",
+      "facets": {
+        "object": "Triton kernel variant with BM=16, BN=16 CSR block index table",
+        "method": "Nsight Compute warp-stall & Tensor Core pipe utilization profile at 64K",
+        "anchor_spec": "negative_trace profiling summary with TFLOPS,lut_overhead_pct, and pipe utilization",
+        "gate_rule": "Must remain >= 1.40x faster than dense FlashAttention-2 at 87.5% sparsity"
+      },
+      "anchor_refs": ["ANC-SIM-04"],
+      "adr_refs": ["ADR-001"],
+      "fold_meta": {
+        "folded_at": "2026-11-26T11:30:00Z",
+        "fold_reason": "16x16 tiles starved H100 WGMMA (m64n64k16) instructions, dropping Tensor Core utilization to 24.8% and slowing wall-clock execution to 0.61x of dense FlashAttention-2 despite 87.5% theoretical FLOP reduction.",
+        "salvage_value": "Established hardware floor BM>=64, BN>=64 for H100 WGMMA Hopper kernels; fine-grained selectivity within a 64-token tile should use intra-tile bitmasks rather than 16x16 outer gathers."
+      },
+      "lock_meta": null,
+      "next_action": null,
+      "position": null
+    },
+    {
+      "id": "N-EXP-ABL",
+      "territory_id": "T-QUALITY",
+      "parent_id": null,
+      "title": "5-Seed PG-19 Perplexity & RULER-64K Multi-Needle Ablation",
+      "short_title": "Five-seed 64K ablation",
+      "kind": "experiment",
+      "status": "locked",
+      "confidence": 0.95,
+      "summary": "Evaluated locked 64x64 hybrid mask across seeds {11,22,33,44,55}: PG-19 PPL 10.46±0.02 vs dense 10.42±0.02 (+0.38% rel) and RULER-64K 98.7%±0.3%.",
+      "facets": {
+        "object": "1.3B Llama-style evaluation model on PG-19 test split & RULER-64K 13-task suite",
+        "method": "5-seed paired evaluation comparing Dense FA2, Local-Only, and Hybrid Sink+Local+TopK",
+        "anchor_spec": "metric_run JSON report containing mean±std PPL and RULER task breakdown across 5 seeds",
+        "gate_rule": ">=5 seeds verified, relative PPL delta <= 0.5%, RULER-64K recall >= 98.0%, accepted ADR"
+      },
+      "anchor_refs": ["ANC-SIM-03"],
+      "adr_refs": ["ADR-002"],
+      "fold_meta": null,
+      "lock_meta": {
+        "locked_at": "2026-11-27T13:45:00Z",
+        "adr_id": "ADR-002",
+        "gate_passed": ["RM-LOCK-001", "RM-LOCK-002", "5-SEED-PPL<=0.5%", "RULER>=98%"]
+      },
+      "next_action": null,
+      "position": null
+    },
+    {
+      "id": "N-ACT-128K",
+      "territory_id": "T-QUALITY",
+      "parent_id": "N-EXP-ABL",
+      "title": "128K 4xH100 Ring-Block-Sparse KV Exchange Overlap Sweep",
+      "short_title": "128K KV exchange",
+      "kind": "experiment",
+      "status": "active",
+      "confidence": 0.68,
+      "summary": "Extending locked single-GPU 64K kernel to 128K sequence length across 4xH100 with asynchronous NCCL P2P ring KV block prefetch.",
+      "facets": {
+        "object": "dist/ring_block_sparse.py across 4xH100-SXM5 NVLink900 (seq_len=131072)",
+        "method": "Overlap compute stream with dedicated high-priority NCCL P2P KV-tile prefetch stream",
+        "anchor_spec": "metric_run trace capturing communication exposed ratio (%) and end-to-end step time",
+        "gate_rule": "Exposed comm overhead <= 8% of compute time and bit-exact equivalence to single-rank chunked ref"
+      },
+      "anchor_refs": ["ANC-SIM-05"],
+      "adr_refs": [],
+      "fold_meta": null,
+      "lock_meta": null,
+      "next_action": "Fix uneven top-k block routing load imbalance on causal tail rank 3 using striped ring assignment.",
+      "position": null
+    }
+  ],
+  "edges": [
+    { "from": "N-Q1", "to": "N-EXP-FP16", "relation": "tests", "label": "FP16 register test" },
+    { "from": "N-Q1", "to": "N-EXPL-QUANT", "relation": "derives", "label": "FP8 KV extension" },
+    { "from": "N-Q1", "to": "N-BASE-TRITON", "relation": "supports", "label": "FP32 logsumexp invariant" },
+    { "from": "N-BASE-TRITON", "to": "N-H-SMALLTILE", "relation": "tests", "label": "16x16 vs 64x64 ablation" },
+    { "from": "N-BASE-TRITON", "to": "N-EXP-ABL", "relation": "supports", "label": "64x64 kernel under test" },
+    { "from": "N-EXP-ABL", "to": "N-ACT-128K", "relation": "derives", "label": "scale 64K -> 128K ring" }
+  ],
+  "anchors": [
+    {
+      "id": "ANC-SIM-01",
+      "kind": "negative_trace",
+      "title": "FP16 Accumulator Overflow Trace at 32K Context",
+      "locator": "artifacts/runs/2026-11-23_fp16_acc_overflow/crash_summary.json (seeds=42,43,44)",
+      "quote_or_metric": "seq_len=32768, head_idx=[3,19], max_qk_logit=89.4 -> exp2 overflow in fp16 running sum l_i (>65504.0), forward NaN_ratio=0.0625, backward dQ_norm=NaN across 3/3 seeds.",
+      "source_tier": "primary",
+      "verified": true,
+      "ledger_id": "L-002",
+      "created_at": "2026-11-23T14:05:00Z"
+    },
+    {
+      "id": "ANC-SIM-02",
+      "kind": "metric_run",
+      "title": "H100-SXM5 64K Benchmark & FP64 Parity Report (Triton v2 64x64)",
+      "locator": "artifacts/runs/2026-11-25_triton_v2_64x64_h100/bench_5seed.json (CUDA 12.4, Triton 3.1, seeds=42..46)",
+      "quote_or_metric": "seq_len=65536, sparsity=87.5% (2 sink + 8 local + 6 routed 64-tok blocks): fwd+bwd latency=14.82±0.09ms vs Dense FA2 27.28±0.11ms (1.84x speedup, 512 effective TFLOPS); max_abs_err vs FP64=6.2e-4, NaN_count=0.",
+      "source_tier": "primary",
+      "verified": true,
+      "ledger_id": "L-003",
+      "created_at": "2026-11-25T18:30:00Z"
+    },
+    {
+      "id": "ANC-SIM-03",
+      "kind": "metric_run",
+      "title": "5-Seed PG-19 Perplexity & RULER-64K Ablation Matrix",
+      "locator": "artifacts/runs/2026-11-27_quality_ablation_5seed/eval_matrix.json (seeds=11,22,33,44,55)",
+      "quote_or_metric": "PG-19 test PPL: Dense=10.42±0.02, Local-Only(87.5%)=12.19±0.06, Hybrid-64x64(87.5%)=10.46±0.02 (+0.38% rel); RULER-64K 13-task avg recall: Dense=99.1%±0.2%, Hybrid-64x64=98.7%±0.3%.",
+      "source_tier": "primary",
+      "verified": true,
+      "ledger_id": "L-005",
+      "created_at": "2026-11-27T13:20:00Z"
+    },
+    {
+      "id": "ANC-SIM-04",
+      "kind": "negative_trace",
+      "title": "Nsight Compute Profile of 16x16 Fine-Block Kernel Regression",
+      "locator": "artifacts/runs/2026-11-26_tile16_ncu/ncu_summary.csv (H100-SXM5, seq_len=65536)",
+      "quote_or_metric": "BM=16,BN=16 @ 87.5% sparsity: latency=44.71ms (0.61x of Dense FA2 27.28ms); sm__pipe_tensor_cycles_active=24.8%, shared_ld_bank_conflicts=3.4x baseline due to uncoalesced 16-row LUT gathers.",
+      "source_tier": "primary",
+      "verified": true,
+      "ledger_id": "L-004",
+      "created_at": "2026-11-26T11:10:00Z"
+    },
+    {
+      "id": "ANC-SIM-05",
+      "kind": "metric_run",
+      "title": "Initial 128K 4xH100 Naive Ring-Block-Sparse Profile",
+      "locator": "artifacts/runs/2026-11-27_ring128k_naive/trace_summary.json (4xH100 NVLink900)",
+      "quote_or_metric": "seq_len=131072, contiguous rank partitioning: rank-3 causal load=1.68x rank-0, exposed NCCL wait=19.4% of step time; motivates striped ring token assignment.",
+      "source_tier": "primary",
+      "verified": true,
+      "ledger_id": "L-006",
+      "created_at": "2026-11-27T16:50:00Z"
+    },
+    {
+      "id": "ANC-SIM-06",
+      "kind": "commit_artifact",
+      "title": "Locked Triton v2 64x64 Block-Sparse Kernel Implementation",
+      "locator": "git commit 9f4c2e8a1b7d (kernels/block_sparse_fa2.py#L48-L276)",
+      "quote_or_metric": "Verified Hopper WGMMA-aligned BM=64, BN=64 Triton kernel with FP32 m_i/l_i online rescaling and coalesced block-LUT prefetch.",
+      "source_tier": "primary",
+      "verified": true,
+      "ledger_id": "L-003",
+      "created_at": "2026-11-25T18:40:00Z"
+    }
+  ],
+  "audit_findings": []
+}

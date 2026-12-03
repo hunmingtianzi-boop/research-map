@@ -1,0 +1,79 @@
+/* Question leaves use the same card, type, pigment and border tokens as the atlas. */
+.atlas-issue-card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  overflow: hidden;
+  padding: 7px 10px 7px 12px;
+  border: 1px solid var(--ink-rule-strong);
+  border-left: 3px solid var(--issue-ink, var(--st-exploring));
+  border-radius: var(--radius-sm);
+  background: var(--paper-card);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+  cursor: pointer;
+}
+.issue-tone-exploring { --issue-ink: var(--st-exploring); }
+.issue-tone-active { --issue-ink: var(--st-active); }
+.issue-tone-locked { --issue-ink: var(--st-locked); }
+.issue-tone-folded { --issue-ink: var(--st-folded); }
+.atlas-issue-card .nc-el2-title { margin: 0; }
+.atlas-issue-card:hover, .atlas-issue-card:focus-visible {
+  background: var(--paper-card-hover);
+  border-color: var(--issue-ink);
+  box-shadow: var(--shadow-card-hover);
+}
+.atlas-issue-card[aria-pressed="true"] {
+  outline: 2px solid var(--issue-ink);
+  outline-offset: 1px;
+}
+.issue-connector {
+  fill: none;
+  stroke: var(--issue-ink, var(--st-exploring));
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .83;
+  pointer-events: none;
+}
+
+@media (max-width: 1040px) {
+  .topbar {
+    display: grid;
+    grid-template: 38px 32px / minmax(0, 1fr) auto auto;
+    height: 83px;
+    gap: 3px 7px;
+    padding: 4px 9px 6px;
+  }
+  .tb-brand { grid-row: 1; grid-column: 1; max-width: none; gap: 5px; }
+  .tb-pulse { grid-row: 1; grid-column: 2; width: 24px; height: 26px; min-width: 0; padding: 0; justify-content: center; }
+  .tb-pulse .pulse-text, .tb-pulse .pulse-tag, .topbar .kbd-hint { display: none; }
+  .tb-right { grid-row: 1; grid-column: 3; gap: 3px; min-width: 0; }
+  .tb-right .btn-quiet { padding: 0 6px; height: 27px; }
+  #tb-injected-indicator { display: none !important; }
+  .view-tabs {
+    grid-row: 2; grid-column: 1 / -1; min-width: 0;
+    width: max-content; max-width: 100%; overflow-x: auto;
+    scrollbar-width: thin; overscroll-behavior-x: contain;
+  }
+  .view-tab { flex: none; padding: 4px 8px; }
+  .app-shell { height: calc(100% - 83px); }
+  .map-floating-bar {
+    flex-wrap: nowrap; top: 18px; left: 12px; right: 12px; max-width: none;
+    overflow-x: auto; pointer-events: auto; gap: 5px;
+    scrollbar-width: thin; overscroll-behavior-x: contain;
+  }
+  .map-floating-bar > * { flex: none; }
+  #issue-visibility { order: -1; }
+}
+@media (max-width: 740px) {
+  .topbar .tb-title { font-size: 12.5px; }
+  .topbar .tb-emblem { width: 24px; height: 26px; }
+  .topbar .tb-eyebrow, .topbar .domain-badge { font-size: 9px; }
+  .map-zoom-bar { left: 14px; right: 14px; bottom: 15px; gap: 6px; justify-content: flex-end; }
+  .edge-key-pill { display: none; }
+  body.focus-open .map-zoom-bar { right: 14px; bottom: calc(52% + 10px); }
+}

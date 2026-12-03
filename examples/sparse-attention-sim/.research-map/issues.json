@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "nodes": {
+    "N-Q1": "Long-Context Online-Softmax Precision & Rescaling Bound",
+    "N-BASE-TRITON": "BF16-In / FP32-Acc 64x64 Block-Sparse Triton v2 Kernel Baseline"
+  },
+  "issues": [
+    {
+      "id": "Q-001",
+      "node": "N-Q1",
+      "title": "FP8 缓存还能守住精度界限吗？",
+      "question": "示例中的 BF16 输入基线已通过误差检验。将 KV 缓存改为逐块 FP8 后，长序列中带有极大值的注意力头还能满足 1e-3 的绝对误差上限吗？",
+      "source": "示例讨论，依据数值稳定性节点 N-Q1 的下一步和量化分支 N-EXPL-QUANT",
+      "source_ref": "atlas.json · N-Q1、N-EXPL-QUANT",
+      "next": "固定输入与掩码，对 BF16 和 FP8 两种 KV 缓存分别计算相对 FP64 参考输出的最大绝对误差，并逐头记录非有限值。",
+      "history": [
+        {
+          "date": "2026-11-26",
+          "status": "待验证",
+          "note": "示例讨论提出量化扩展问题，现有 BF16 记录只覆盖基线。",
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "Q-002",
+      "node": "N-BASE-TRITON",
+      "title": "64K 基线换用 FP32 累加后是否达标？",
+      "question": "示例中纯 FP16 累加在 32K 长度出现非有限值。改用 BF16 输入、FP32 累加和 64×64 分块后，64K 基线能同时满足误差和速度门槛吗？",
+      "source": "示例复核，依据基线实验记录 L-002、L-003 与决策 ADR-001",
+      "source_ref": "ledger.tsv · L-002、L-003",
+      "next": "",
+      "history": [
+        {
+          "date": "2026-11-23",
+          "status": "待验证",
+          "note": "L-002 在纯 FP16 路径观察到溢出，需检查替代路径的精度与耗时。",
+          "evidence": "ledger.tsv · L-002"
+        },
+        {
+          "date": "2026-11-25",
+          "status": "已解决",
+          "note": "示例的 H100 64K 五种子基线最大绝对误差为 6.2e-4，记录到零个 NaN，加速比为 1.84 倍，通过该节点的两项门槛。",
+          "evidence": "ledger.tsv · L-003。adr.jsonl · ADR-001 记录了结论适用范围。"
+        }
+      ]
+    }
+  ]
+}

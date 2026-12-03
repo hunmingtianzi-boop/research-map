@@ -1,0 +1,347 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "id": "proj-tang-suiye-philology",
+    "title": "唐代安西四镇中碎叶镇置废年代与焉耆替置考辨",
+    "domain": "humanities_text",
+    "north_star": "碎叶镇于何时首次筑城并列为唐安西四镇之一，武周至开元初年其建制如何演变，开元七年（719）焉耆替碎叶之史料互证边界何在？",
+    "created_at": "2026-11-24T09:00:00Z",
+    "updated_at": "2026-11-27T17:10:00Z",
+    "cold_start_summary": "已完成两唐书、《资治通鉴》与吐鲁番阿斯塔那出土文书的一手对勘：（1）证伪并折叠“贞观二十二年（648）初置四镇即含碎叶”与“久视元年（700）突骑施攻碎叶即永久罢镇”两支旧说；（2）凭传世正史与吐鲁番文书双重一手证据锁定调露元年（679）王方翼筑城置镇定论（N-CLM-01），并凭《旧唐书》本纪在严格限定阐释边界下锁定长寿元年（692）复立四镇节点（N-CLM-02）；（3）当前正攻关开元七年（719）焉耆替碎叶诏令月份的宋刻本异文核校（N-ACT-01 / N-BLK-01）。"
+  },
+  "sync_digest": {
+    "seq": 6,
+    "timestamp": "2026-11-27T17:10:00Z",
+    "l0_pulse": "调露元年（679）碎叶筑城入列四镇及长寿元年（692）复镇已通过一手史料门控锁定；当前聚焦开元七年（719）十姓可汗移驻碎叶与焉耆替入四镇之《册府元龟》版本异文比勘。",
+    "l1_deltas": [
+      {
+        "node_id": "N-CLM-01",
+        "kind": "lock",
+        "summary": "合勘《新唐书·地理志》卷40/卷43下与阿斯塔那509号墓文书，正式锁定调露元年（679）王方翼筑碎叶城列置四镇",
+        "anchor_id": "ANC-001"
+      },
+      {
+        "node_id": "N-H1",
+        "kind": "fold",
+        "summary": "折叠“贞观二十二年初置四镇即含碎叶说”，确认《通鉴》卷199系后世追叙统称并提炼政区校勘通例",
+        "anchor_id": "ANC-003"
+      },
+      {
+        "node_id": "N-BLK-01",
+        "kind": "blocker",
+        "summary": "《册府元龟》卷999开元六年与七年纪年异文待调阅国图藏宋刻残本影印件核验叶次",
+        "anchor_id": "ANC-007"
+      }
+    ]
+  },
+  "territories": [
+    {
+      "id": "T-ORIGIN",
+      "title": "碎叶始置年代考辨",
+      "question": "碎叶城何时由唐军正式筑立并首次入列安西四镇？",
+      "order": 1,
+      "color_token": "jade",
+      "summary": "排比两唐书地理志、王方翼传、通鉴考异与吐鲁番文书，辨析贞观说与调露说之是非。"
+    },
+    {
+      "id": "T-SHIFT",
+      "title": "武周复置与突骑施交涉",
+      "question": "长寿元年（692）王孝杰复四镇后，碎叶镇在突骑施兴起期间建制是否中断？",
+      "order": 2,
+      "color_token": "ochre",
+      "summary": "核查武周长寿复镇本证及久视、神龙年间碎叶镇守将与使臣往来纪事。"
+    },
+    {
+      "id": "T-REPLACE",
+      "title": "开元焉耆替置断限",
+      "question": "开元初年唐廷何时正式以焉耆替代碎叶充任安西四镇？",
+      "order": 3,
+      "color_token": "cobalt",
+      "summary": "对勘《通鉴》、《册府元龟》与《唐会要》关于十姓可汗苏禄移据碎叶及四镇名目变更之断限。"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N-Q1",
+      "territory_id": "T-ORIGIN",
+      "parent_id": null,
+      "title": "碎叶始入安西四镇之建制年代与史源流变",
+      "kind": "question",
+      "status": "active",
+      "confidence": 0.92,
+      "summary": "统摄碎叶初置年代争议，区分后世史官“安西四镇”习称追叙与唐高宗朝实际筑城设镇本证。",
+      "facets": {
+        "object": "《新唐书·地理志》、《旧唐书·王方翼传》、《资治通鉴》及阿斯塔那出土文书",
+        "method": "正史志传互证、史源追溯与出土官文书纪年对读",
+        "anchor_spec": "中华书局点校本精确卷页引文 + 《吐鲁番出土文书》墓号件号录文",
+        "gate_rule": "须至少具备两条独立一手材料互证，或单一原典配严格阐释边界"
+      },
+      "anchor_refs": ["ANC-001", "ANC-002"],
+      "adr_refs": ["ADR-001"],
+      "fold_meta": null,
+      "lock_meta": null,
+      "next_action": "汇总始置考辨结论并衔接到开元替置阶段年表（N-EXP-01）。",
+      "position": null
+    },
+    {
+      "id": "N-H1",
+      "territory_id": "T-ORIGIN",
+      "parent_id": "N-Q1",
+      "title": "贞观二十二年（648）阿史那社尔平龟兹初置四镇即含碎叶说",
+      "kind": "hypothesis",
+      "status": "folded",
+      "confidence": 0.08,
+      "summary": "旧说据《资治通鉴》卷199贞观二十二年追叙文字，误认太宗末年安西四镇已包含碎叶。",
+      "facets": {
+        "object": "《资治通鉴》卷199贞观二十二年条、《唐会要》卷73安西都护府条",
+        "method": "比勘《通鉴》胡注与两唐书阿史那社尔传、郭孝恪传原始记载",
+        "anchor_spec": "点校本《资治通鉴》卷页原文与《旧唐书》本传对勘差异记录",
+        "gate_rule": "若查无贞观朝碎叶置镇一手本证且与调露筑城记录抵牾，则予折叠留痕"
+      },
+      "anchor_refs": ["ANC-003"],
+      "adr_refs": ["ADR-001"],
+      "fold_meta": {
+        "folded_at": "2026-11-25T15:40:00Z",
+        "fold_reason": "《资治通鉴》卷199贞观二十二年条系司马光沿用高宗以后“四镇”习称之追叙，两唐书太宗纪及社尔传绝无贞观置碎叶镇记载，且与调露元年王方翼始筑碎叶城本证直接抵牾。",
+        "salvage_value": "提炼唐代边疆政区史源校勘准则：凡《通鉴》或《会要》在早期纪年中笼统提及“四镇”者，必须回溯本纪与当时行记核验具体镇名，不可径据追叙定年。"
+      },
+      "lock_meta": null,
+      "next_action": null,
+      "position": null
+    },
+    {
+      "id": "N-CLM-01",
+      "territory_id": "T-ORIGIN",
+      "parent_id": "N-Q1",
+      "title": "调露元年（679）王方翼筑碎叶城，碎叶正式列置为安西四镇之一",
+      "kind": "textual_claim",
+      "status": "locked",
+      "confidence": 0.96,
+      "summary": "安西副都护王方翼于调露元年（679）平阿史那都支后筑碎叶城，碎叶代焉耆与龟兹、于阗、疏勒并列四镇，传世正史与吐鲁番文书互证闭合。",
+      "facets": {
+        "object": "《新唐书·地理志》入碎叶道里及碎叶城注、阿斯塔那509号墓文书",
+        "method": "志传对读（《新唐书》卷40/43下、《旧唐书》卷185上）结合出土公文制度印证",
+        "anchor_spec": "一手点校本正史精确页码原文 + 一手出土文书录文（辅以近人考证文献对照）",
+        "gate_rule": "RM-LOCK-001 + RM-LOCK-002 + RM-HUM-001 双重一手史料互证通过"
+      },
+      "anchor_refs": ["ANC-001", "ANC-002", "ANC-006"],
+      "adr_refs": ["ADR-001"],
+      "fold_meta": null,
+      "lock_meta": {
+        "locked_at": "2026-11-26T16:00:00Z",
+        "adr_id": "ADR-001",
+        "gate_passed": ["RM-LOCK-001", "RM-LOCK-002", "RM-HUM-001"]
+      },
+      "next_action": null,
+      "position": null
+    },
+    {
+      "id": "N-CLM-02",
+      "territory_id": "T-SHIFT",
+      "parent_id": null,
+      "title": "长寿元年（692）王孝杰破吐蕃克复龟兹、于阗、疏勒、碎叶四镇",
+      "kind": "textual_claim",
+      "status": "locked",
+      "confidence": 0.87,
+      "summary": "武周长寿元年十月王孝杰、阿史那忠节大破吐蕃，复立安西都护府于龟兹并以三万兵镇守，四镇名目明确包含碎叶。",
+      "facets": {
+        "object": "《旧唐书·则天皇后本纪》长寿元年十月条",
+        "method": "本纪系年核查与孤证阐释边界框定",
+        "anchor_spec": "《旧唐书》卷6中华书局点校本精确卷页及原文逐字摘录",
+        "gate_rule": "单一原典本证锁定时须通过 RM-HUM-002 阐释边界门控，严禁外推驻军细目"
+      },
+      "anchor_refs": ["ANC-004"],
+      "adr_refs": ["ADR-002"],
+      "fold_meta": null,
+      "lock_meta": {
+        "locked_at": "2026-11-26T18:20:00Z",
+        "adr_id": "ADR-002",
+        "gate_passed": ["RM-LOCK-001", "RM-LOCK-002", "RM-HUM-001", "RM-HUM-002"]
+      },
+      "next_action": null,
+      "position": null
+    },
+    {
+      "id": "N-H2",
+      "territory_id": "T-SHIFT",
+      "parent_id": "N-CLM-02",
+      "title": "久视元年（700）突骑施乌质勒入据碎叶川即致唐廷永久罢废碎叶镇说",
+      "kind": "hypothesis",
+      "status": "folded",
+      "confidence": 0.11,
+      "summary": "检验乌质勒牙帐移驻碎叶西北后唐碎叶镇是否于700年即告废罢。",
+      "facets": {
+        "object": "《新唐书·突厥传下·突骑施传》及景龙、景云年间安西防务记载",
+        "method": "排比700—718年间唐与突骑施共守/交涉史料",
+        "anchor_spec": "《新唐书》卷215下点校本引文与阅读台账反证记录",
+        "gate_rule": "若景龙至开元初仍见碎叶镇使或唐军镇守记载，则折叠“700年永久罢废说”"
+      },
+      "anchor_refs": ["ANC-005"],
+      "adr_refs": ["ADR-002"],
+      "fold_meta": {
+        "folded_at": "2026-11-27T10:15:00Z",
+        "fold_reason": "《新唐书·突骑施传》载乌质勒与唐安西都护郭元振于碎叶城会盟议事，且景龙至开元初碎叶仍列唐军防区，700年并未罢废碎叶镇建制。",
+        "salvage_value": "厘清700—719年间碎叶呈现“唐镇建制犹存而突骑施部落环伺交错”之双轨态势，解释开元七年正式移交之远因。"
+      },
+      "lock_meta": null,
+      "next_action": null,
+      "position": null
+    },
+    {
+      "id": "N-ACT-01",
+      "territory_id": "T-REPLACE",
+      "parent_id": null,
+      "title": "开元七年（719）十姓可汗苏禄移据碎叶与焉耆正式替入四镇系年考",
+      "kind": "textual_claim",
+      "status": "active",
+      "confidence": 0.78,
+      "summary": "安西节度使汤嘉惠奏请以焉耆备四镇，拟合勘《通鉴考异》与《册府元龟》完成最终锁定。",
+      "facets": {
+        "object": "《资治通鉴》卷212开元七年条、《册府元龟》卷999外臣部备御二",
+        "method": "《通鉴考异》所引《实录》佚文复原与《册府》版本校勘",
+        "anchor_spec": "点校本《通鉴》卷212原文与宋刻本《册府元龟》卷999对校记录",
+        "gate_rule": "厘清开元六年与开元七年异文后方可提交 ADR-003 锁定"
+      },
+      "anchor_refs": ["ANC-007"],
+      "adr_refs": [],
+      "fold_meta": null,
+      "lock_meta": null,
+      "next_action": "待 N-BLK-01 核清《册府元龟》宋刻本纪年后起草 ADR-003 执行锁定门控。",
+      "position": null
+    },
+    {
+      "id": "N-BLK-01",
+      "territory_id": "T-REPLACE",
+      "parent_id": "N-ACT-01",
+      "title": "《册府元龟》卷999宋刻蜀本与明崇祯本汤嘉惠奏请纪年异文核校",
+      "kind": "textual_claim",
+      "status": "blocked",
+      "confidence": 0.48,
+      "summary": "通行明本《册府元龟》卷999系汤嘉惠奏事于开元七年二月，与《通鉴》十月条存在月份差，亟待核对中华书局影印宋刻残本叶次。",
+      "facets": {
+        "object": "《册府元龟》卷999宋刻残本影印件与明崇祯十五年刻本",
+        "method": "版本叶次对校与奏状上达制敕颁行时差推算",
+        "anchor_spec": "影印宋本《册府元龟》册次、卷叶及异文字句校记",
+        "gate_rule": "须取得影印宋本原叶核验结果方可解除阻塞"
+      },
+      "anchor_refs": ["ANC-007"],
+      "adr_refs": [],
+      "fold_meta": null,
+      "lock_meta": null,
+      "next_action": "调阅中华书局1989年影印《宋本册府元龟》第四册核验卷999相应叶次。",
+      "position": null
+    },
+    {
+      "id": "N-EXP-01",
+      "territory_id": "T-REPLACE",
+      "parent_id": "N-ACT-01",
+      "title": "安西四镇“碎叶—焉耆”建制交替全周期年表与驿道里程综合考订",
+      "kind": "synthesis",
+      "status": "exploring",
+      "confidence": 0.55,
+      "summary": "整合679置镇、692复镇与719焉耆替置三节点，复原贾耽《皇华四达记》安西入碎叶道里驿站。",
+      "facets": {
+        "object": "贾耽《皇华四达记》（载《新唐书》卷43下）与全周期置废年表",
+        "method": "历史地理道里比定与纪年链条一致性检验",
+        "anchor_spec": "四镇名目演变综合对照表及全部一手锚点索引",
+        "gate_rule": "上游 N-ACT-01 锁定且无未决断代矛盾后转入 active"
+      },
+      "anchor_refs": ["ANC-001"],
+      "adr_refs": [],
+      "fold_meta": null,
+      "lock_meta": null,
+      "next_action": "待开元七年断限锁定后绘制 648—790 年四镇名目变迁总表。",
+      "position": null
+    }
+  ],
+  "edges": [
+    { "from": "N-Q1", "to": "N-H1", "relation": "tests", "label": "检验贞观初置旧说" },
+    { "from": "N-CLM-01", "to": "N-H1", "relation": "refutes", "label": "调露筑城本证驳正追叙" },
+    { "from": "N-Q1", "to": "N-CLM-01", "relation": "derives", "label": "确立679始置定论" },
+    { "from": "N-CLM-01", "to": "N-CLM-02", "relation": "supports", "label": "延续四镇含碎叶建制" },
+    { "from": "N-CLM-02", "to": "N-H2", "relation": "tests", "label": "检验久视罢镇假说" },
+    { "from": "N-CLM-02", "to": "N-ACT-01", "relation": "derives", "label": "下接开元替置演变" },
+    { "from": "N-BLK-01", "to": "N-ACT-01", "relation": "depends_on", "label": "宋本异文核校前置" },
+    { "from": "N-ACT-01", "to": "N-EXP-01", "relation": "supports", "label": "支撑全周期综合年表" }
+  ],
+  "anchors": [
+    {
+      "id": "ANC-001",
+      "kind": "primary_text",
+      "title": "《新唐书·地理志》安西入碎叶道及王方翼筑碎叶城条",
+      "locator": "欧阳修、宋祁《新唐书》中华书局1975年点校本卷40《地理志四》页1046及卷43下《地理志七下》页1153",
+      "quote_or_metric": "卷40页1046载西州交河郡至安西、碎叶道里衔接；卷43下页1153注云：“调露元年，都护王方翼筑，四面十二门，为屈曲隐出伏没之状云。”又载咸亨元年吐蕃陷安西，调露元年复置四镇，含碎叶。",
+      "source_tier": "primary",
+      "verified": true,
+      "ledger_id": "L-001",
+      "created_at": "2026-11-25T10:15:00Z"
+    },
+    {
+      "id": "ANC-002",
+      "kind": "primary_text",
+      "title": "吐鲁番阿斯塔那509号墓出土唐安西都护府关涉四镇公文残卷",
+      "locator": "国家文物局古文献研究室编《吐鲁番出土文书》（肆/柒）文物出版社整理本，阿斯塔那509号墓文书（73TAM509）",
+      "quote_or_metric": "出土唐代官府案卷实证高宗调露以后至武周、景龙间安西都护府辖下军镇文书往来体制，与传世史籍所载王方翼筑碎叶城后列镇建制相印证。",
+      "source_tier": "primary",
+      "verified": true,
+      "ledger_id": "L-003",
+      "created_at": "2026-11-26T11:20:00Z"
+    },
+    {
+      "id": "ANC-003",
+      "kind": "primary_text",
+      "title": "《资治通鉴》卷199贞观二十二年追叙四镇条及《旧唐书·王方翼传》对勘",
+      "locator": "司马光《资治通鉴》中华书局1956年标点本卷199页6267；刘昫等《旧唐书》中华书局1975年点校本卷185上《王方翼传》页4815",
+      "quote_or_metric": "《通鉴》卷199系“龟兹、于阗、疏勒、碎叶”于贞观二十二年下乃后世统称追叙；《旧唐书·王方翼传》页4815明载方翼迁安西都护，“筑碎叶镇城，立四面十二门，皆屈曲作隐伏出没之状，五旬而毕”。",
+      "source_tier": "primary",
+      "verified": true,
+      "ledger_id": "L-002",
+      "created_at": "2026-11-25T15:10:00Z"
+    },
+    {
+      "id": "ANC-004",
+      "kind": "primary_text",
+      "title": "《旧唐书·则天皇后本纪》长寿元年王孝杰克复四镇条",
+      "locator": "刘昫等《旧唐书》中华书局1975年点校本卷6《则天皇后本纪》页123",
+      "quote_or_metric": "长寿元年冬十月丙戌，“武威道总管王孝杰大破吐蕃之众，克复龟兹、于阗、疏勒、碎叶等四镇，乃于龟兹置安西都护府，发兵戍之。”",
+      "source_tier": "primary",
+      "verified": true,
+      "ledger_id": "L-004",
+      "created_at": "2026-11-26T17:45:00Z"
+    },
+    {
+      "id": "ANC-005",
+      "kind": "primary_text",
+      "title": "《新唐书·突厥传下·突骑施传》郭元振与乌质勒碎叶会盟条",
+      "locator": "欧阳修、宋祁《新唐书》中华书局1975年点校本卷215下《突厥传下》页6066",
+      "quote_or_metric": "载乌质勒斥地置碎叶大牙后，安西都护郭元振仍亲诣碎叶川与之会盟议和，神龙中唐廷册封如故，证久视元年并未即行罢废碎叶镇。",
+      "source_tier": "primary",
+      "verified": true,
+      "ledger_id": "L-005",
+      "created_at": "2026-11-27T09:50:00Z"
+    },
+    {
+      "id": "ANC-006",
+      "kind": "literature_doi",
+      "title": "近现代学界关于安西四镇碎叶与焉耆交替之代表性考证综述",
+      "locator": "松田寿男《古代天山历史地理学研究》中央民族学院出版社1987年译本页298-315；王小甫《唐吐蕃大食政治关系史》北京大学出版社1992年版页42-48",
+      "quote_or_metric": "近人研究普遍指出贞观四镇不含碎叶，调露元年（679）王方翼筑城后始以碎叶充四镇，仅作为学术史参照（secondary），不单独充当锁定依据。",
+      "source_tier": "secondary",
+      "verified": true,
+      "ledger_id": "L-001",
+      "created_at": "2026-11-25T11:00:00Z"
+    },
+    {
+      "id": "ANC-007",
+      "kind": "primary_text",
+      "title": "《资治通鉴》卷212开元七年焉耆替碎叶充四镇条",
+      "locator": "司马光《资治通鉴》中华书局1956年标点本卷212《唐纪二十八》页6737（开元七年十月条）",
+      "quote_or_metric": "“安西节度使汤嘉惠奏突骑施引大食、吐蕃谋取四镇，围钵换及大石城，已发三姓葛逻禄兵与阿史那献击之；又请以焉耆备四镇，诏许之。”胡注及《考异》提示与《册府》月份待核。",
+      "source_tier": "primary",
+      "verified": true,
+      "ledger_id": "L-006",
+      "created_at": "2026-11-27T15:30:00Z"
+    }
+  ],
+  "audit_findings": []
+}

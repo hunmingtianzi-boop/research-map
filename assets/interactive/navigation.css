@@ -1,0 +1,91 @@
+#map-viewport .map-floating-bar {
+  overflow: visible;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+  width: max-content;
+  max-width: calc(100% - 32px);
+}
+#map-viewport.overview-open .map-floating-bar {
+  top: auto;
+  left: auto;
+  right: auto;
+  width: 100%;
+  max-width: none;
+}
+.atlas-map-context {
+  display: inline-block;
+  min-width: 0;
+  max-width: min(60vw, 420px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 5px 10px;
+  border: 1px solid var(--ink-rule);
+  border-radius: var(--radius-sm);
+  background: var(--paper-header);
+  color: var(--ink-primary);
+  font: 600 14px/1.55 var(--font-serif);
+}
+#map-filters-toggle {
+  height: 32px;
+  padding: 3px 10px;
+  background: var(--paper-card);
+  font-size: 13px;
+}
+#map-filters-toggle::after { content: "⌄"; margin-left: 6px; color: var(--ink-secondary); }
+#map-filters-toggle[aria-expanded="true"]::after { content: "⌃"; }
+#map-current-node {
+  max-width: min(260px, 36vw);
+  padding: 5px 9px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid var(--st-active-rule);
+  border-radius: var(--radius-sm);
+  background: var(--st-active-tint);
+  color: var(--st-active);
+  font: 600 12px/1.5 var(--font-sans);
+  cursor: pointer;
+}
+#map-current-node[hidden] { display: none; }
+#map-filter-pane {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: min(436px, calc(100vw - 36px));
+  max-height: 320px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--paper-card);
+  border: 1px solid var(--ink-rule-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card-hover);
+}
+#map-filter-pane[hidden] { display: none; }
+.overview-open #map-filter-pane { left: 12px; }
+#map-filter-pane .legend-pill-group {
+  width: 100%;
+  flex-wrap: wrap;
+  border: none;
+  border-radius: 0;
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--ink-rule);
+  background: transparent;
+  box-shadow: none;
+}
+#map-filter-pane .filter-chip { white-space: normal; min-height: 30px; font-size: 13px; }
+#map-filter-pane #issue-visibility { order: 0; }
+.map-stage.has-hover :is(.node-card,.atlas-issue-card,.edge-group,.issue-connector):not(.is-lineage),
+.overview-chart.has-lineage :is(.overview-main-edge,.overview-question-edge):not(.highlight) { opacity: .62; }
+.map-stage.has-hover .issue-connector.is-lineage { stroke-width: 2.5px; opacity: 1; }
+.map-stage .node-card:focus-visible { outline: 2px solid var(--st-exploring); outline-offset: 2px; }
+@media (max-width: 600px) {
+  #map-filters-toggle { min-height: 36px; }
+  #map-filter-pane .filter-chip { min-height: 36px; }
+}

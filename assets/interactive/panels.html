@@ -1,0 +1,27 @@
+<dialog id="issue-editor" class="issue-modal" aria-labelledby="issue-editor-title">
+  <form id="issue-edit-form">
+    <div class="fd-topbar">
+      <h2 class="fd-title" id="issue-editor-title">记录问题</h2>
+      <button class="fd-close" type="button" id="issue-cancel-editor" aria-label="关闭编辑">✕</button>
+    </div>
+    <div class="issue-modal-body">
+      <div id="issue-edit-fields"></div>
+      <p id="issue-save-message" class="issue-message" role="status"></p>
+      <div class="issue-actions">
+        <button class="btn-dispatch" type="submit" id="issue-save">保存到台账</button>
+        <button class="btn-quiet" type="button" id="issue-download">下载 issues.json</button>
+      </div>
+      <p class="issue-help" id="issue-save-help"></p>
+    </div>
+  </form>
+</dialog>
+<dialog id="issue-copy-dialog" class="issue-modal" aria-labelledby="issue-copy-title">
+  <div class="fd-topbar">
+    <h2 id="issue-copy-title" class="fd-title">复制讨论摘要</h2>
+    <button type="button" class="fd-close" id="issue-close-copy" aria-label="关闭摘要">✕</button>
+  </div>
+  <div class="issue-modal-body">
+    <textarea id="issue-summary-copy" rows="12" readonly aria-label="问题讨论摘要"></textarea>
+    <p class="issue-help">选中摘要后按 Ctrl+C 或使用系统复制。</p>
+  </div>
+</dialog>

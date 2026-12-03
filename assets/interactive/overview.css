@@ -1,0 +1,86 @@
+/* The overview keeps labels in screen space. Nodes are packed inside territory
+   boundaries, with an open routing gutter at the left of each territory. */
+#map-viewport.overview-open {
+  display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);cursor:auto;
+}
+.overview-open > :is(#map-stage,.map-coord-tag,.map-frame-overlay) {visibility:hidden;pointer-events:none}
+.overview-open .map-floating-bar {grid-row:1;position:relative;inset:auto;margin:7px 12px 0}
+.overview-open .map-zoom-bar {grid-row:3;position:relative;inset:auto;justify-content:flex-end;margin:0;padding:3px 12px 6px}
+.overview-open .edge-key-pill {display:none}
+.zoom-readout {font-variant-numeric:tabular-nums;min-width:4ch;text-align:center}
+#map-overview[hidden] {display:none}
+#map-overview {
+  grid-row:2;position:relative;min-width:0;min-height:0;overflow:auto;
+  overscroll-behavior:contain;touch-action:none;scrollbar-width:thin;scrollbar-gutter:stable;
+  color:var(--ink-primary);outline:none;
+}
+.overview-scroll-space {position:relative;overflow:clip}
+.overview-sheet {box-sizing:border-box;position:absolute;top:0;left:0;padding:0 6px 5px;transform-origin:0 0}
+#map-overview,.map-viewport :is(.overview-research-node,.overview-issue-node,.node-card,.atlas-issue-card) {cursor:grab}
+#map-viewport.is-panning,#map-viewport.is-panning * {cursor:grabbing}
+.atlas-morph-ghost {position:absolute;inset:0;z-index:7;overflow:hidden;pointer-events:none;transform-origin:0 0}
+.overview-chart {position:relative;width:100%}
+#overview-routes {position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+.overview-main-edge {stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.overview-question-edge {fill:none;stroke:var(--st-exploring);stroke-width:1.15;opacity:.85}
+.overview-chart.has-lineage :is(.overview-main-edge,.overview-question-edge):not(.highlight) {opacity:.20}
+.overview-chart.has-lineage .highlight {stroke-width:2.4;opacity:1}
+.overview-territory {
+  --tone:#8b7248;--tint:rgba(185,155,93,.07);
+  position:absolute;border:1px solid var(--ink-rule);border-top:2px solid var(--tone);border-radius:5px;
+  background:linear-gradient(var(--tint),var(--tint)),var(--paper-bg);padding:0 7px 7px 0;
+}
+.overview-territory[data-tone="jade"] {--tone:var(--st-locked);--tint:rgba(47,128,96,.055)}
+.overview-territory[data-tone="plum"] {--tone:#775e78;--tint:rgba(120,78,110,.055)}
+.overview-territory[data-tone="cobalt"] {--tone:var(--st-exploring);--tint:rgba(62,105,141,.055)}
+.overview-territory-head {
+  position:relative;z-index:2;border-bottom:1px solid var(--ink-rule);margin:0 0 4px 7px;
+}
+.overview-territory button {
+  border:0;color:var(--ink-primary);background:transparent;text-align:left;cursor:pointer;font-family:var(--font-sans);
+}
+.overview-territory-link {
+  display:flex;width:100%;min-height:37px;align-items:center;justify-content:space-between;gap:6px;padding:4px;
+}
+.overview-territory-title {font:650 16px/1.3 var(--font-serif);text-wrap:balance}
+.overview-territory-state {flex:none;color:var(--ink-secondary);font:500 12px var(--font-sans)}
+.is-current .overview-territory-state {color:var(--st-active)}
+.overview-research-node,.overview-issue-node {
+  position:relative;z-index:2;display:flex;align-items:center;gap:6px;min-width:0;
+  font-weight:550;line-height:1.35;
+}
+.overview-research-node {
+  margin-left:18px;width:calc(100% - 18px);padding:4px 0;font-size:14px;min-height:28px;
+}
+.overview-node-mark {
+  --mark:var(--st-exploring);width:10px;height:10px;border:1.8px solid var(--mark);background:var(--paper-bg);
+  border-radius:50%;flex:none;
+}
+[data-status="locked"]>.overview-node-mark {--mark:var(--st-locked);background:var(--st-locked)}
+[data-status="blocked"]>.overview-node-mark {--mark:var(--st-blocked);border-radius:2px}
+[data-status="folded"]>.overview-node-mark {--mark:var(--st-folded);border-style:dashed}
+[data-status="active"]>.overview-node-mark {--mark:var(--st-active);background:var(--st-active);box-shadow:0 0 0 2px var(--paper-bg),0 0 0 3px var(--st-active-rule)}
+.overview-status-text {flex:none;color:var(--st-active);font:550 11px/1.4 var(--font-sans)}
+.overview-step-code {flex:none;color:var(--ink-secondary);font:500 11px/1.35 var(--font-mono)}
+[data-status="blocked"]>.overview-status-text {color:var(--st-blocked)}
+.overview-issue-node {
+  margin-left:42px;width:calc(100% - 42px);font-size:13px;min-height:25px;padding:3px 0;gap:5px;
+}
+.overview-issue-mark {width:5px;height:5px;border-radius:50%;background:var(--st-exploring);flex:none}
+.overview-issue-id {font:500 11px/1.35 var(--font-mono);color:var(--st-exploring);flex:none}
+.overview-issue-name {font-weight:500}
+.overview-node-name,.overview-issue-name,.overview-territory-title {min-width:0;overflow-wrap:anywhere}
+.overview-issue-node[data-status="已解决"] :is(.overview-issue-mark,.overview-issue-id) {color:var(--st-locked)}
+.overview-issue-node[data-status="已解决"] .overview-issue-mark {background:var(--st-locked)}
+.overview-territory button:hover :is(.overview-node-name,.overview-issue-name,.overview-territory-title) {text-decoration:underline;text-underline-offset:3px}
+#map-overview button:focus-visible {outline:2px solid var(--st-exploring);outline-offset:1px;border-radius:3px}
+.overview-empty {padding:20px 12px;font-size:15px}
+@media(min-width:1160px) {
+  .overview-node-name {font-size:15px}
+  .overview-issue-name {font-size:14px}
+}
+@media(max-width:575px) {
+  .overview-sheet {padding:0 4px 8px}
+  .overview-research-node {min-height:33px;font-size:15px}
+  .overview-issue-node {min-height:30px;font-size:14px}
+}
